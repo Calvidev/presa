@@ -408,7 +408,7 @@
           <input type="date" id="addStart">
         </div>
         <div class="field">
-          <label>Salida</label>
+          <label>Salida (vacío = visita de día)</label>
           <input type="date" id="addEnd">
         </div>
       </div>
@@ -546,9 +546,9 @@
         <div class="booking-info">
           <div class="booking-name">${b.name}</div>
           <div class="booking-email">${b.email}</div>
-          <div class="booking-dates">${fmt(b.start_date)} → ${fmt(b.end_date)}</div>
+          <div class="booking-dates">${b.start_date === b.end_date ? fmt(b.start_date) : `${fmt(b.start_date)} → ${fmt(b.end_date)}`}</div>
         </div>
-        <div class="booking-nights">${n} noche${n !== 1 ? 's' : ''}</div>
+        <div class="booking-nights">${n === 0 ? 'Día' : `${n} noche${n !== 1 ? 's' : ''}`}</div>
         <button class="btn-delete"
           data-id="${b.id}"
           data-name="${b.name}"
@@ -577,10 +577,12 @@
     const name  = document.getElementById('addName').value.trim();
     const email = document.getElementById('addEmail').value.trim();
     const start = document.getElementById('addStart').value;
-    const end   = document.getElementById('addEnd').value;
+    // Leaving the departure date empty books a day visit.
+    const end   = document.getElementById('addEnd').value || start;
 
-    if (!name || !start || !end) { alert('Completa nombre, llegada y salida.'); return; }
-    if (end <= start) { alert('La salida debe ser después de la llegada.'); return; }
+    if (!name || !start) { alert('Completa nombre y llegada.'); return; }
+    // Same start and end date = day visit.
+    if (end < start) { alert('La salida no puede ser antes de la llegada.'); return; }
 
     const btn = document.getElementById('btnAdd');
     btn.textContent = 'Guardando…';
