@@ -131,6 +131,21 @@ function nights(start, end) {
   return Math.round((new Date(end + 'T12:00:00') - new Date(start + 'T12:00:00')) / 86400000);
 }
 
+function label(text) {
+  return `<p style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.55;margin-bottom:4px">${text}</p>`;
+}
+
+// Dates block for emails. A day visit has the same start and end date.
+function datesHtml(start, end, showNights) {
+  if (start === end) {
+    return label('Visita de día') + `<p style="font-size:.95rem">${fmtDate(start)}</p>`;
+  }
+  let html = label('Llegada') + `<p style="font-size:.95rem;margin-bottom:14px">${fmtDate(start)}</p>`
+           + label('Salida')  + `<p style="font-size:.95rem${showNights ? ';margin-bottom:14px' : ''}">${fmtDate(end)}</p>`;
+  if (showNights) html += label('Noches') + `<p style="font-size:.95rem">${nights(start, end)}</p>`;
+  return html;
+}
+
 function baseStyle() {
   return 'font-family:Georgia,serif;background:#F2EDE4;margin:0;padding:40px 20px;color:#1C3A2A;';
 }
@@ -141,18 +156,13 @@ function cardStyle() {
 
 function confirmationHtml(name, email, start, end) {
   const first = name.split(' ')[0];
-  const n = nights(start, end);
+  const what  = start === end ? 'tu visita' : 'tu estadía';
   return `<html><body style="${baseStyle()}"><div style="${cardStyle()}">
     <h1 style="font-size:1.6rem;font-weight:400;letter-spacing:.05em;margin:0 0 8px">La Presa</h1>
     <p style="font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;opacity:.55;margin-bottom:32px">Calvi Family · Summer Home</p>
-    <p style="font-size:.95rem;line-height:1.6">Hola ${first}, tu estadía ha quedado reservada. Nos vemos pronto.</p>
+    <p style="font-size:.95rem;line-height:1.6">Hola ${first}, ${what} ha quedado reservada. Nos vemos pronto.</p>
     <hr style="border:none;border-top:1px solid #C8BCA8;margin:24px 0">
-    <p style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.55;margin-bottom:4px">Llegada</p>
-    <p style="font-size:.95rem;margin-bottom:14px">${fmtDate(start)}</p>
-    <p style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.55;margin-bottom:4px">Salida</p>
-    <p style="font-size:.95rem;margin-bottom:14px">${fmtDate(end)}</p>
-    <p style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.55;margin-bottom:4px">Noches</p>
-    <p style="font-size:.95rem">${n}</p>
+    ${datesHtml(start, end, true)}
     <hr style="border:none;border-top:1px solid #C8BCA8;margin:24px 0">
     <p style="font-size:.82rem;opacity:.6;line-height:1.6">¿Preguntas? Responde este correo.</p>
     <p style="margin-top:36px;font-size:.72rem;opacity:.45;letter-spacing:.08em">presa.calvi.dev</p>
@@ -167,10 +177,7 @@ function ownerHtml(name, email, start, end) {
     <p style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.55;margin-bottom:4px">Email</p>
     <p style="font-size:.95rem;margin-bottom:14px">${email}</p>
     <hr style="border:none;border-top:1px solid #C8BCA8;margin:20px 0">
-    <p style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.55;margin-bottom:4px">Llegada</p>
-    <p style="font-size:.95rem;margin-bottom:14px">${fmtDate(start)}</p>
-    <p style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.55;margin-bottom:4px">Salida</p>
-    <p style="font-size:.95rem">${fmtDate(end)}</p>
+    ${datesHtml(start, end, false)}
   </div></body></html>`;
 }
 
@@ -181,10 +188,7 @@ function cancellationHtml(name, start, end) {
     <p style="font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;opacity:.55;margin-bottom:32px">Calvi Family · Summer Home</p>
     <p style="font-size:.95rem;line-height:1.6">Hola ${first}, te informamos que tu reservación ha sido cancelada. Si tienes preguntas, responde este correo.</p>
     <hr style="border:none;border-top:1px solid #C8BCA8;margin:24px 0">
-    <p style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.55;margin-bottom:4px">Llegada</p>
-    <p style="font-size:.95rem;margin-bottom:14px">${fmtDate(start)}</p>
-    <p style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.55;margin-bottom:4px">Salida</p>
-    <p style="font-size:.95rem">${fmtDate(end)}</p>
+    ${datesHtml(start, end, false)}
     <hr style="border:none;border-top:1px solid #C8BCA8;margin:24px 0">
     <p style="font-size:.82rem;opacity:.6;line-height:1.6">Esperamos verte pronto en La Presa.</p>
     <p style="margin-top:36px;font-size:.72rem;opacity:.45;letter-spacing:.08em">presa.calvi.dev</p>

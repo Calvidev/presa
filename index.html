@@ -220,6 +220,13 @@
       letter-spacing: 0.03em;
     }
 
+    .stay-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin: -12px 0 22px;
+      letter-spacing: 0.03em;
+    }
+
     .form-field { margin-bottom: 16px; }
 
     .form-field label {
@@ -332,8 +339,9 @@
   </div>
 
   <div class="booking-panel" id="bookingPanel">
-    <h2>Reserve your stay</h2>
+    <h2 id="panelTitle">Reserve your stay</h2>
     <div class="stay-summary" id="staySummary"></div>
+    <p class="stay-hint" id="stayHint"></p>
     <div id="formWrap">
       <div class="form-field">
         <label>Name</label>
@@ -467,26 +475,37 @@
   function onDayClick(e) {
     const iso = e.currentTarget.dataset.iso;
 
+    // First tap = day visit. A second tap on another date turns it into an overnight stay.
     if (!d1 || (d1 && d2)) {
       d1 = iso; d2 = null;
-      hidePanel();
     } else {
       const lo = iso < d1 ? iso : d1, hi = iso < d1 ? d1 : iso;
       if (lo === hi)                    { d1 = iso; d2 = null; }
       else if (rangeConflicts(lo, hi))  { d1 = iso; d2 = null; }
-      else                              { d1 = lo; d2 = hi; showPanel(); }
+      else                              { d1 = lo; d2 = hi; }
     }
 
     render();
+    showPanel();
   }
 
   // ── Booking panel ──────────────────────────
   function showPanel() {
-    const nights = nightCount(d1, d2);
-    const a = fmtDate(d1, {month:'long', day:'numeric'});
-    const b = fmtDate(d2, {month:'long', day:'numeric', year:'numeric'});
-    document.getElementById('staySummary').textContent =
-      `${a} → ${b}  ·  ${nights} night${nights !== 1 ? 's' : ''}`;
+    const summary = document.getElementById('staySummary');
+    const hint    = document.getElementById('stayHint');
+    if (d2) {
+      const nights = nightCount(d1, d2);
+      const a = fmtDate(d1, {month:'long', day:'numeric'});
+      const b = fmtDate(d2, {month:'long', day:'numeric', year:'numeric'});
+      document.getElementById('panelTitle').textContent = 'Reserve your stay';
+      summary.textContent = `${a} → ${b}  ·  ${nights} night${nights !== 1 ? 's' : ''}`;
+      hint.textContent = 'Tap any date to start over.';
+    } else {
+      const a = fmtDate(d1, {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+      document.getElementById('panelTitle').textContent = 'Reserve a day visit';
+      summary.textContent = `${a}  ·  Day visit`;
+      hint.textContent = 'Staying overnight? Tap your departure date.';
+    }
 
     resetForm();
     const panel = document.getElementById('bookingPanel');
@@ -525,7 +544,8 @@
 
     let result;
     try {
-      result = await apiPost({ action: 'add', name, email, start_date: d1, end_date: d2 });
+      // A day visit is stored with the same start and end date.
+      result = await apiPost({ action: 'add', name, email, start_date: d1, end_date: d2 || d1 });
     } catch (err) {
       console.error(err);
       btn.textContent = 'Confirm reservation';
@@ -545,7 +565,7 @@
     document.getElementById('formWrap').innerHTML = `
       <div class="success">
         <p>See you soon, ${firstName}.</p>
-        <p class="note">Your stay has been noted. We'll be in touch at ${email}.</p>
+        <p class="note">Your ${d2 ? 'stay' : 'visit'} has been noted. We'll be in touch at ${email}.</p>
       </div>
     `;
 
